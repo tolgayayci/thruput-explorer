@@ -1,0 +1,27 @@
+# secrets
+.env
+.env.*
+!.env.example
+# node
+node_modules/
+.pnpm-store/
+dist/
+.next/
+.turbo/
+.cache/
+coverage/
+*.log
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# rust / go
+target/
+# editors / os
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
