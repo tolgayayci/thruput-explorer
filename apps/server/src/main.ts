@@ -47,9 +47,22 @@ async function boot() {
   }
 }
 
+/** Sent with every response. The site may not be framed; browsers keep to HTTPS once they have seen it. */
+const SECURITY: Record<string, string> = {
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "content-security-policy": "frame-ancestors 'none'",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "strict-transport-security": "max-age=31536000",
+  "permissions-policy": "camera=(), microphone=(), geolocation=()",
+};
+/** The API and llms.txt are public, read-only data: any site may read them from the browser. */
+const CORS: Record<string, string> = { "access-control-allow-origin": "*" };
+const isPublicData = (req: http.IncomingMessage) => /^\/(api\/|llms\.txt)/.test(req.url ?? "");
+
 function send(req: http.IncomingMessage, res: http.ServerResponse, status: number, body: string | Buffer, type: string, cache = "no-store") {
   const accept = String(req.headers["accept-encoding"] ?? "");
-  const headers: Record<string, string> = { "content-type": type, "cache-control": cache, "x-content-type-options": "nosniff" };
+  const headers: Record<string, string> = { ...SECURITY, ...(isPublicData(req) ? CORS : {}), "content-type": type, "cache-control": cache };
   let out: string | Buffer = body;
   if (accept.includes("gzip") && Buffer.byteLength(body) > 1024 && /json|text|javascript|svg/.test(type)) {
     out = zlib.gzipSync(body);
@@ -99,7 +112,7 @@ async function serveStatic(req: http.IncomingMessage, res: http.ServerResponse, 
 }
 
 function sse(req: http.IncomingMessage, res: http.ServerResponse) {
-  res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive", "x-accel-buffering": "no" });
+  res.writeHead(200, { ...SECURITY, ...CORS, "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive", "x-accel-buffering": "no" });
   res.write("retry: 3000\n\n");
   if (!ctx) { res.write(`data: ${JSON.stringify({ type: "starting" })}\n\n`); }
   const off = ctx?.follower.on((ev) => res.write(`data: ${JSON.stringify(ev)}\n\n`));
@@ -110,12 +123,16 @@ function sse(req: http.IncomingMessage, res: http.ServerResponse) {
 async function route(req: http.IncomingMessage, res: http.ServerResponse) {
   const u = new URL(req.url ?? "/", "http://x");
   const p = u.pathname;
+  if (req.method === "OPTIONS" && isPublicData(req)) {
+    res.writeHead(204, { ...SECURITY, ...CORS, "access-control-allow-methods": "GET, HEAD", "access-control-allow-headers": "accept, content-type", "access-control-max-age": "86400" });
+    return res.end();
+  }
   if (req.method !== "GET" && req.method !== "HEAD") return send(req, res, 405, "Method not allowed", "text/plain");
   if (p === "/healthz") return json(req, res, ctx ? 200 : 503, { ok: !!ctx, error: startError, tip: ctx?.follower.tip.toString() ?? null });
   if (p === "/robots.txt") return send(req, res, 200, ROBOTS, "text/plain; charset=utf-8", "public, max-age=3600");
   if (p === "/llms.txt") return send(req, res, 200, llmsTxt(ctx, originOf(req)), "text/plain; charset=utf-8", "public, max-age=300");
   const to = redirectFor(p);
-  if (to) { res.writeHead(301, { location: to + u.search, "cache-control": "public, max-age=86400" }); return res.end(); }
+  if (to) { res.writeHead(301, { ...SECURITY, location: to + u.search, "cache-control": "public, max-age=86400" }); return res.end(); }
   if (!p.startsWith("/api/")) return serveStatic(req, res, u);
   if (p === "/api/live") return sse(req, res);
   if (!ctx) return json(req, res, 503, { error: startError ?? "Starting up: reading the latest blocks…", kind: "starting" });
