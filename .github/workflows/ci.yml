@@ -1,0 +1,92 @@
+name: CI
+
+# Code changes, release tags and manual runs (e.g. after a Thruput update).
+# README, screenshot and license edits do not run it.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "LICENSE", ".github/screenshot.png", "packages/kontur/fonts/OFL.txt"]
+  pull_request:
+    paths-ignore: ["**.md", "LICENSE", ".github/screenshot.png", "packages/kontur/fonts/OFL.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Test, build and run on Futurenet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: thruput-explorer:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start the image on Futurenet
+        run: |
+          docker run -d --name explorer -p 8080:8080 thruput-explorer:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8080/healthz && exit 0
+            sleep 2
+          done
+          docker logs explorer
+          exit 1
+      # Network and SDK versions in the job summary, a warning when Futurenet no longer matches
+      # the README badge, and a failure when recent transactions no longer decode.
+      - name: Check Futurenet
+        shell: bash
+        run: |
+          B=http://localhost:8080
+          status=$(curl -fsS $B/api/status)
+          release=$(jq -r '.version.release' <<<"$status")
+          wire=$(jq -r '.version.wire' <<<"$status")
+          tip=$(jq -r '.tip.height' <<<"$status")
+          expected=$(grep -oP 'Thruput_Futurenet-v\K[0-9.]+' README.md)
+          client=$(jq -r .version apps/server/node_modules/@thruputchain/client/package.json)
+          protocol=$(jq -r .version apps/server/node_modules/@thruputchain/protocol/package.json)
+
+          # Wait for the first decoded transactions, then check that calls decode from their specs.
+          hashes=""
+          for i in $(seq 1 20); do
+            hashes=$(curl -fsS $B/api/home | jq -r '.txs[:5][].hash')
+            [ -n "$hashes" ] && break
+            sleep 3
+          done
+          total=0; decoded=0
+          for h in $hashes; do
+            total=$((total + 1))
+            if curl -fsS $B/api/tx/$h | jq -e '[.tx.callViews[]?.decoded] | length > 0 and all' >/dev/null; then decoded=$((decoded + 1)); fi
+          done
+
+          {
+            echo "### Futurenet check"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Futurenet | $release (wire $wire), tip #$tip |"
+            echo "| README badge | $expected |"
+            echo "| @thruputchain/client | $client |"
+            echo "| @thruputchain/protocol | $protocol |"
+            echo "| Recent transactions decoded | $decoded of $total |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          [ "$release" = "$expected" ] || echo "::warning::Futurenet runs $release, the README badge says $expected"
+          if [ "$total" -eq 0 ]; then echo "::warning::No recent transactions on Futurenet to decode"; exit 0; fi
+          [ "$decoded" -gt 0 ] || { echo "::error::None of the $total recent transactions decoded"; exit 1; }

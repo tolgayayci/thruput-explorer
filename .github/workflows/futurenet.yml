@@ -1,0 +1,52 @@
+name: Futurenet version
+
+# Once a day: if Futurenet runs a different release than the README badge says, open an issue.
+# Quiet otherwise, and quiet when the RPC cannot be reached.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare Futurenet with the README badge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          info=$(curl -fsS --max-time 20 https://rpc.thruput.network -H 'content-type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"getVersionInfo"}' | jq -c '.result') || {
+            echo "::warning::Futurenet RPC did not answer"; exit 0; }
+          release=$(jq -r .releaseVersion <<<"$info")
+          wire=$(jq -r .wireFormat <<<"$info")
+          impl=$(jq -r .implementation <<<"$info")
+          commit=$(jq -r .commitHash <<<"$info")
+          expected=$(grep -oP 'Thruput_Futurenet-v\K[0-9.]+' README.md)
+          echo "Futurenet $release (wire $wire), README badge $expected"
+          [ "$release" = "$expected" ] && exit 0
+
+          title="Futurenet moved to $release"
+          if gh issue list --state open --search "\"$title\" in:title" --json number --jq 'length' | grep -qv '^0$'; then
+            echo "Issue already open"; exit 0
+          fi
+          gh issue create --title "$title" --body "$(cat <<EOF
+          Futurenet now runs a release this explorer has not been checked against.
+
+          | | Now | README badge |
+          |---|---|---|
+          | Release | $release | $expected |
+          | Wire format | $wire | |
+          | Node | $impl | |
+          | Commit | \`${commit:0:7}\` | |
+
+          - [ ] Run CI against Futurenet (Actions → CI → Run workflow)
+          - [ ] Update \`@thruputchain\` packages if a new version is out
+          - [ ] Update the README badges and release a new minor version
+          EOF
+          )"

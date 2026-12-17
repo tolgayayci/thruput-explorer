@@ -1,10 +1,9 @@
 # ThruputScan
 
+[![CI](https://github.com/tolgayayci/thruput-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/tolgayayci/thruput-explorer/actions/workflows/ci.yml)
 [![Thruput Futurenet](https://img.shields.io/badge/Thruput_Futurenet-v0.1.38-2338e0)](https://thruput.network)
 [![@thruputchain/client](https://img.shields.io/badge/%40thruputchain%2Fclient-0.31.0-2338e0?logo=npm)](https://www.npmjs.com/package/@thruputchain/client)
 [![@thruputchain/protocol](https://img.shields.io/badge/%40thruputchain%2Fprotocol-0.22.0-2338e0?logo=npm)](https://www.npmjs.com/package/@thruputchain/protocol)
-[![Node](https://img.shields.io/badge/Node-24-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![pnpm](https://img.shields.io/badge/pnpm-11-f69220?logo=pnpm&logoColor=white)](https://pnpm.io)
 [![License](https://img.shields.io/badge/License-Apache_2.0-d22128)](LICENSE)
 
 > **Community explorer.** Not run by the Thruput team or SDF.
