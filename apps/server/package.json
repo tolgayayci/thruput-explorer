@@ -9,7 +9,7 @@
     "test": "node --test 'test/**/*.test.ts'"
   },
   "dependencies": {
-    "@thruputchain/client": "0.31.0",
+    "@thruputchain/client": "0.32.0",
     "@thruputchain/client-v1": "npm:@thruputchain/client@0.30.0",
     "@thruputchain/protocol": "0.22.0"
   },

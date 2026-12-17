@@ -11,8 +11,8 @@ importers:
   apps/server:
     dependencies:
       '@thruputchain/client':
-        specifier: 0.31.0
-        version: 0.31.0
+        specifier: 0.32.0
+        version: 0.32.0
       '@thruputchain/client-v1':
         specifier: npm:@thruputchain/client@0.30.0
         version: '@thruputchain/client@0.30.0'
@@ -203,12 +203,15 @@ packages:
   '@scure/base@2.0.0':
     resolution: {integrity: sha512-3E1kpuZginKkek01ovG8krQ0Z44E3DHPjc5S2rjJw9lZn3KSQOs8S7wqikF/AH7iRanHypj85uGyxk0XAyC37w==}
 
+  '@scure/base@2.4.0':
+    resolution: {integrity: sha512-thZ1TuJwFwBblOhgsjDKvvGirBxNp+wSvY/DR6tJBJOTDhdAAcHJ8Vbr2eFnqaxeca4+t0i9KBf+uHYGWwZORg==}
+
   '@thruputchain/client@0.30.0':
     resolution: {integrity: sha512-vn9S2vqEM/VpC6k+p0E1bguezY9axaU6wWL5o4zkae97vQqOq92/yN/16UJBrgnWFeGCCI9shpDZgK89Dx3vBA==}
     engines: {node: '>=22.12.0'}
 
-  '@thruputchain/client@0.31.0':
-    resolution: {integrity: sha512-ANYsO5NJOUAAMrnKk6bZUgjGitz1Ll3WBlACXM48HQFJ3IU6S0ZCbzdYMVVp6wDnrKe8ksfki3qBdB/lIHYPZg==}
+  '@thruputchain/client@0.32.0':
+    resolution: {integrity: sha512-ax14ayRYjp9J3ITKAqZSeNr+ngmTk9OOIJmb3vnXm2nx+BgS/1Uv6Mg4RwhvazS4nPjvB3Xu5t/OF0yqfIN0hA==}
     engines: {node: '>=22.12.0'}
 
   '@thruputchain/contract-spec@0.21.0':
@@ -678,6 +681,8 @@ snapshots:
 
   '@scure/base@2.0.0': {}
 
+  '@scure/base@2.4.0': {}
+
   '@thruputchain/client@0.30.0':
     dependencies:
       '@noble/ed25519': 3.3.0
@@ -688,12 +693,12 @@ snapshots:
       '@thruputchain/protocol': 0.21.0
       '@thruputchain/xdr': 0.21.0
 
-  '@thruputchain/client@0.31.0':
+  '@thruputchain/client@0.32.0':
     dependencies:
       '@noble/ed25519': 3.3.0
       '@noble/hashes': 2.5.0
       '@noble/post-quantum': 0.7.1
-      '@scure/base': 2.0.0
+      '@scure/base': 2.4.0
       '@thruputchain/contract-spec': 0.22.0
       '@thruputchain/protocol': 0.22.0
       '@thruputchain/xdr': 0.22.0
