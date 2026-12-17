@@ -8,6 +8,7 @@ import { parseConfig, publicRpc, type Config } from "./config.ts";
 import { connect, type Chain } from "./rpc.ts";
 import { Follower } from "./follower.ts";
 import * as api from "./api.ts";
+import { llmsTxt, pageFor, redirectFor, render, ROBOTS } from "./pages.ts";
 
 let cfg: Config;
 try {
@@ -62,8 +63,16 @@ function send(req: http.IncomingMessage, res: http.ServerResponse, status: numbe
 const json = (req: http.IncomingMessage, res: http.ServerResponse, status: number, data: unknown, cache = "no-store") =>
   send(req, res, status, JSON.stringify(data), "application/json; charset=utf-8", cache);
 
+/** The public origin, as the visitor sees it (behind a proxy or tunnel too). */
+function originOf(req: http.IncomingMessage) {
+  const proto = String(req.headers["x-forwarded-proto"] ?? "http").split(",")[0]!.trim() === "https" ? "https" : "http";
+  const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost").split(",")[0]!.trim();
+  return `${proto}://${/^[a-z0-9.\-]+(:\d+)?$/i.test(host) ? host : "localhost"}`;
+}
+
 const staticCache = new Map<string, Buffer>();
-function serveStatic(req: http.IncomingMessage, res: http.ServerResponse, pathname: string) {
+async function serveStatic(req: http.IncomingMessage, res: http.ServerResponse, u: URL) {
+  const pathname = u.pathname;
   let file = path.join(webDir, path.normalize(pathname).replace(/^(\.\.[/\\])+/, ""));
   if (!file.startsWith(webDir)) file = path.join(webDir, "index.html");
   let isIndex = false;
@@ -78,6 +87,12 @@ function serveStatic(req: http.IncomingMessage, res: http.ServerResponse, pathna
   if (!fs.existsSync(file)) return send(req, res, 503, "The web app is not built. Run: pnpm build", "text/plain");
   let buf = staticCache.get(file);
   if (!buf) { buf = fs.readFileSync(file); if (!isIndex) staticCache.set(file, buf); }
+  if (isIndex) {
+    // The app shell, with this page's title, preview tags and a text summary for readers without JavaScript.
+    const page = await pageFor(ctx, u).catch(() => null);
+    const html = render(buf.toString("utf8"), page, originOf(req), pathname + (pathname === "/search" ? u.search : ""));
+    return send(req, res, page?.status ?? 200, html, MIME[".html"]!, "no-cache");
+  }
   const ext = path.extname(file);
   const immutable = pathname.startsWith("/assets/");
   send(req, res, 200, buf, MIME[ext] ?? "application/octet-stream", immutable ? "public, max-age=31536000, immutable" : "no-cache");
@@ -97,7 +112,11 @@ async function route(req: http.IncomingMessage, res: http.ServerResponse) {
   const p = u.pathname;
   if (req.method !== "GET" && req.method !== "HEAD") return send(req, res, 405, "Method not allowed", "text/plain");
   if (p === "/healthz") return json(req, res, ctx ? 200 : 503, { ok: !!ctx, error: startError, tip: ctx?.follower.tip.toString() ?? null });
-  if (!p.startsWith("/api/")) return serveStatic(req, res, p);
+  if (p === "/robots.txt") return send(req, res, 200, ROBOTS, "text/plain; charset=utf-8", "public, max-age=3600");
+  if (p === "/llms.txt") return send(req, res, 200, llmsTxt(ctx, originOf(req)), "text/plain; charset=utf-8", "public, max-age=300");
+  const to = redirectFor(p);
+  if (to) { res.writeHead(301, { location: to + u.search, "cache-control": "public, max-age=86400" }); return res.end(); }
+  if (!p.startsWith("/api/")) return serveStatic(req, res, u);
   if (p === "/api/live") return sse(req, res);
   if (!ctx) return json(req, res, 503, { error: startError ?? "Starting up: reading the latest blocks…", kind: "starting" });
   const m = (re: RegExp) => p.match(re);

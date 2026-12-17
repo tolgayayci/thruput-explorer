@@ -24,6 +24,8 @@ accounts and contracts in plain words.
 | Search | `thruputscan.com/search?q=<block, hash, address or contract name>` |
 
 Addresses work in Base58 or Z… StrKey. On your own copy, use `localhost:8080` instead.
+AI agents: start at `/llms.txt`. Every page is readable without JavaScript and has a JSON
+twin under `/api`.
 
 ## Run on Futurenet
 
