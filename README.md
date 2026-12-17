@@ -7,10 +7,23 @@
 [![pnpm](https://img.shields.io/badge/pnpm-11-f69220?logo=pnpm&logoColor=white)](https://pnpm.io)
 [![License](https://img.shields.io/badge/License-Apache_2.0-d22128)](LICENSE)
 
-A community block explorer for [Project Thruput](https://thruput.network): blocks,
-transactions, accounts and contracts in plain words. Not run by the Thruput team or SDF.
+> **Community explorer.** Not run by the Thruput team or SDF.
+
+A block explorer for [Project Thruput](https://thruput.network): blocks, transactions,
+accounts and contracts in plain words. Live at **[thruputscan.com](https://thruputscan.com)**.
 
 ![ThruputScan home page](.github/screenshot.png)
+
+## URLs
+
+| Page | URL |
+|---|---|
+| Transaction | `thruputscan.com/tx/<hash>` |
+| Block | `thruputscan.com/block/<height>` |
+| Account or contract | `thruputscan.com/address/<address>` |
+| Search | `thruputscan.com/search?q=<block, hash, address or contract name>` |
+
+Addresses work in Base58 or Z… StrKey. On your own copy, use `localhost:8080` instead.
 
 ## Run on Futurenet
 
