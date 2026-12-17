@@ -29,7 +29,16 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # Dependabot's own pnpm may leave the lockfile behind for a version younger than 3 days.
+      # Its pull requests are then tested with a fresh lockfile, and a warning says to commit it.
+      - name: Install
+        env:
+          ACTOR: ${{ github.actor }}
+        run: |
+          pnpm install --frozen-lockfile && exit 0
+          [ "$ACTOR" = "dependabot[bot]" ] || exit 1
+          echo "::warning::pnpm-lock.yaml is behind package.json. Tested with a fresh lockfile: commit it before merging."
+          pnpm install --no-frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
       - uses: docker/setup-buildx-action@v4

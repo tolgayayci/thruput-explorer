@@ -1,11 +1,13 @@
 # Thruput packages only: a pull request when @thruputchain/client or /protocol has a new version.
-# CI runs on it, against live Futurenet.
+# CI runs on it, against live Futurenet. New versions wait 1 day.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: daily
+    cooldown:
+      default-days: 1
     allow:
       - dependency-name: "@thruputchain/*"
     ignore:
