@@ -1,0 +1,13 @@
+{
+  "name": "@tx/kontur",
+  "private": true,
+  "type": "module",
+  "main": "src/kontur.js",
+  "types": "src/kontur.d.ts",
+  "exports": {
+    ".": { "types": "./src/kontur.d.ts", "default": "./src/kontur.js" },
+    "./tokens.css": "./tokens.css",
+    "./components.css": "./components.css"
+  },
+  "peerDependencies": { "react": "^19" }
+}
