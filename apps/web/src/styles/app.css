@@ -204,6 +204,8 @@ a.pill:hover { background: var(--x-tint); color: var(--ink); }
 .what b { display: block; font: 600 15px/20px var(--font-sans); overflow: hidden; text-overflow: ellipsis; }
 .what .sub { overflow: hidden; text-overflow: ellipsis; }
 .tbl .what b { white-space: nowrap; max-width: 420px; }
+/* The wide column takes the free space and truncates instead of widening the table. */
+.tbl td.c-wide { width: 100%; max-width: 0; }
 .cell-mix { min-width: 180px; }
 .cell-mix .t { font: 600 14px/20px var(--font-sans); white-space: nowrap; }
 .cell-mix .t .ok { color: var(--success); }
@@ -451,6 +453,7 @@ a.addr:hover { text-decoration: underline; }
 @media (min-width: 1061px) { .msearch { display: none; } }
 @media (max-width: 900px) {
   .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .tbl th, .tbl td { padding-left: 14px; padding-right: 14px; }
   .steps, .steps--3 { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .stp + .stp::before { content: "↓"; left: 50%; top: -19px; transform: translateX(-50%); }
   .kv__row { grid-template-columns: 160px minmax(0, 1fr); }
@@ -541,7 +544,7 @@ a.addr:hover { text-decoration: underline; }
   .tbl td[data-label]:not(.c-main):not(.c-side):not(.c-wide)::before { content: attr(data-label); display: block; font: 600 11px/16px var(--font-sans); letter-spacing: .02em; text-transform: uppercase; color: var(--muted-foreground); }
   .tbl td.c-main { grid-column: 1; }
   .tbl td.c-side { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
-  .tbl td.c-wide { grid-column: 1 / -1; }
+  .tbl td.c-wide { grid-column: 1 / -1; max-width: none; }
   .tbl td.c-hide-m { display: none; }
   .tbl .what b { white-space: normal; max-width: none; }
   .tbl .sub { white-space: normal; }
