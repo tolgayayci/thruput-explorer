@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/tolgayayci/thruput-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/tolgayayci/thruput-explorer/actions/workflows/ci.yml)
 [![Thruput Futurenet](https://img.shields.io/badge/Thruput_Futurenet-v0.1.38-2338e0)](https://thruput.network)
-[![@thruputchain/client](https://img.shields.io/badge/%40thruputchain%2Fclient-0.31.0-2338e0?logo=npm)](https://www.npmjs.com/package/@thruputchain/client)
+[![@thruputchain/client](https://img.shields.io/badge/%40thruputchain%2Fclient-0.32.0-2338e0?logo=npm)](https://www.npmjs.com/package/@thruputchain/client)
 [![@thruputchain/protocol](https://img.shields.io/badge/%40thruputchain%2Fprotocol-0.22.0-2338e0?logo=npm)](https://www.npmjs.com/package/@thruputchain/protocol)
 [![License](https://img.shields.io/badge/License-Apache_2.0-d22128)](LICENSE)
 
