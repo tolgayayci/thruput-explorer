@@ -10,7 +10,7 @@
 > **Community explorer.** Not run by the Thruput team or SDF.
 
 A block explorer for [Project Thruput](https://thruput.network): blocks, transactions,
-accounts and contracts in plain words. Live at **[thruputscan.com](https://thruputscan.com)**.
+accounts and contracts in plain words.
 
 ![ThruputScan home page](.github/screenshot.png)
 
