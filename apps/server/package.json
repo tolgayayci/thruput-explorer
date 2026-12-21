@@ -11,7 +11,7 @@
   "dependencies": {
     "@thruputchain/client": "0.32.0",
     "@thruputchain/client-v1": "npm:@thruputchain/client@0.30.0",
-    "@thruputchain/protocol": "0.22.0"
+    "@thruputchain/protocol": "0.23.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
